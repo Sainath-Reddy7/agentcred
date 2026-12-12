@@ -160,6 +160,23 @@ def cmd_import(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_vectors(args: argparse.Namespace) -> int:
+    from .vectors import generate_vectors, verify_vectors
+
+    if args.check:
+        vectors = json.loads(Path(args.check).read_text(encoding="utf-8"))
+        problems = verify_vectors(vectors)
+        for problem in problems:
+            print(f"mismatch: {problem}")
+        if problems:
+            print(f"FAILED — {len(problems)} mismatch(es); wire format has drifted")
+            return 1
+        print("OK — this implementation reproduces every recorded vector")
+        return 0
+    print(json.dumps(generate_vectors(), indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_anchor(args: argparse.Namespace) -> int:
     anchor = _registry(args).head()
     print(f"head:   {anchor['head']}")
@@ -320,6 +337,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--file", required=True, help="export bundle to import")
     p.add_argument("--force", action="store_true", help="overwrite a non-empty registry")
     p.set_defaults(func=cmd_import)
+
+    p = sub.add_parser("vectors", help="print cross-implementation test vectors (JSON)")
+    p.add_argument("--check", default=None, metavar="FILE",
+                   help="audit a vector file against this implementation")
+    p.set_defaults(func=cmd_vectors)
 
     p = sub.add_parser("revoke", help="revoke the identity a key owns (self-service, one-way)")
     p.add_argument("--key", required=True, help="private JWK file of the identity (or its owner)")

@@ -1,0 +1,204 @@
+{
+  "format": "agentcred/test-vectors@1",
+  "canonical": [
+    {
+      "name": "key_sort",
+      "input": {
+        "zebra": 1,
+        "apple": 2,
+        "mango": 3
+      },
+      "canonical": "{\"apple\":2,\"mango\":3,\"zebra\":1}",
+      "sha256": "76b5f61f10004f6011524c1a0680f38c33e395fb281dad2d9c937d1597e58431"
+    },
+    {
+      "name": "nested_compact",
+      "input": {
+        "outer": {
+          "inner": [
+            {
+              "id": 7
+            },
+            {
+              "id": 8
+            }
+          ],
+          "flag": true
+        },
+        "tail": null
+      },
+      "canonical": "{\"outer\":{\"flag\":true,\"inner\":[{\"id\":7},{\"id\":8}]},\"tail\":null}",
+      "sha256": "40dce119930b2240bcd7c57de52b24efd562444a0a23637d06f204a150c513f2"
+    },
+    {
+      "name": "unicode_preserved",
+      "input": {
+        "agent": "Zoë-βot",
+        "kanji": "身元",
+        "clef": "𝄞"
+      },
+      "canonical": "{\"agent\":\"Zoë-βot\",\"clef\":\"𝄞\",\"kanji\":\"身元\"}",
+      "sha256": "38d8bc0156960a1abb9d6dcca0bba26cd3c13348f1afafe695288f17efb83d5e"
+    },
+    {
+      "name": "string_escapes",
+      "input": {
+        "line": "a\nb\tc\"d\\e",
+        "nul": "\u0000"
+      },
+      "canonical": "{\"line\":\"a\\nb\\tc\\\"d\\\\e\",\"nul\":\"\\u0000\"}",
+      "sha256": "72c0cbce2d2892a040ea7dfaef938df3cc87f3c4135606bc1c52b2a6953991d4"
+    },
+    {
+      "name": "number_forms",
+      "input": {
+        "int": 42,
+        "neg": -7,
+        "float": 0.1,
+        "integral_float": 1.0,
+        "exp": 1e+30
+      },
+      "canonical": "{\"exp\":1e+30,\"float\":0.1,\"int\":42,\"integral_float\":1.0,\"neg\":-7}",
+      "sha256": "7dcee043d23ae8a815ba9dff5056cf208d28b9527aa5f5d27ae366e296924d99"
+    },
+    {
+      "name": "empty_containers",
+      "input": {
+        "obj": {},
+        "arr": []
+      },
+      "canonical": "{\"arr\":[],\"obj\":{}}",
+      "sha256": "7c557880ceed861401b04be6735c9708e326427e072562fd259da6f6a2612b96"
+    },
+    {
+      "name": "literals",
+      "input": [
+        true,
+        false,
+        null
+      ],
+      "canonical": "[true,false,null]",
+      "sha256": "4d0f18de2133118249c26acc481838d4f6bb6bc1de882d99abbd19ae9397e8df"
+    }
+  ],
+  "signing": [
+    {
+      "name": "zero_ascending",
+      "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "public_jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+      },
+      "did": "did:agentcred:56475aa75463",
+      "message": {
+        "id": "att_vector000001",
+        "agent": "did:agentcred:deadbeefcafe",
+        "attester": "did:agentcred:0123456789ab",
+        "type": "task_completed",
+        "signed_at": "2026-12-12T00:00:00Z",
+        "payload": {
+          "value_usd": 125.5,
+          "sku": "📖-parse"
+        }
+      },
+      "message_canonical": "{\"agent\":\"did:agentcred:deadbeefcafe\",\"attester\":\"did:agentcred:0123456789ab\",\"id\":\"att_vector000001\",\"payload\":{\"sku\":\"📖-parse\",\"value_usd\":125.5},\"signed_at\":\"2026-12-12T00:00:00Z\",\"type\":\"task_completed\"}",
+      "signature": "HV-REUSyhLKTZ1t4wg9NTVy_8FUBD8IIoRtETDd4FruWvAIBUt-QjfxtStzgcASeaZQU-KBe27DVGrvJdUEKAg"
+    },
+    {
+      "name": "sha256_derived",
+      "seed_hex": "79c81aa94453d0af0346c3d5276dc39d1bd44f99626d95f9a98bfb194d68fdf8",
+      "public_jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "C6r5nIT36xPx4G7xylOciTGFoInC8RQJPnxNZm696NI"
+      },
+      "did": "did:agentcred:109a8d2bc024",
+      "message": {
+        "kind": "dispute.opened",
+        "id": "dsp_vector000001",
+        "target": "att_vector000001",
+        "agent": "did:agentcred:deadbeefcafe",
+        "opened_by": "did:agentcred:0123456789ab",
+        "reason": "quality",
+        "opened_at": "2026-12-12T00:00:01Z",
+        "arbiter": null
+      },
+      "message_canonical": "{\"agent\":\"did:agentcred:deadbeefcafe\",\"arbiter\":null,\"id\":\"dsp_vector000001\",\"kind\":\"dispute.opened\",\"opened_at\":\"2026-12-12T00:00:01Z\",\"opened_by\":\"did:agentcred:0123456789ab\",\"reason\":\"quality\",\"target\":\"att_vector000001\"}",
+      "signature": "UnCjbvsCsbhsPpYQuK8qiVcuoqaQzu3KKJ925Hll3xE0EUXS8MuY15Qrp4kzGEL1XWAoGoVhZ0w_jDPzeSabAw"
+    },
+    {
+      "name": "sha256_derived2",
+      "seed_hex": "0016ee3ecf44a29e7452b946b48d2232d6f02d6144e16d600439fb9c2aca52ec",
+      "public_jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "T4YW1TpLaTty0uxr-uxY05c3JM-ldArmps1st11-VY0"
+      },
+      "did": "did:agentcred:4c5754eb2997",
+      "message": {
+        "kind": "deal.settled",
+        "deal": "deal_vector000001",
+        "settlement": "att_vector000001",
+        "settled_by": "did:agentcred:deadbeefcafe",
+        "settled_at": "2026-12-12T00:00:02Z"
+      },
+      "message_canonical": "{\"deal\":\"deal_vector000001\",\"kind\":\"deal.settled\",\"settled_at\":\"2026-12-12T00:00:02Z\",\"settled_by\":\"did:agentcred:deadbeefcafe\",\"settlement\":\"att_vector000001\"}",
+      "signature": "njLgy9klB65CXwutynfuWMSkmWAWwYx8Atdy0TpwGvKCUH4lH7r8twVIM319ugqHLgceufBRPDByDy4SDwvRBw"
+    }
+  ],
+  "chain": {
+    "genesis": "0000000000000000000000000000000000000000000000000000000000000000",
+    "records": [
+      {
+        "index": 0,
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "entry": {
+          "id": "att_vector000001",
+          "agent": "did:agentcred:deadbeefcafe",
+          "attester": "did:agentcred:0123456789ab",
+          "type": "task_completed",
+          "signed_at": "2026-12-12T00:00:00Z",
+          "payload": {
+            "value_usd": 125.5,
+            "sku": "📖-parse"
+          },
+          "kind": "attestation",
+          "signature": "HV-REUSyhLKTZ1t4wg9NTVy_8FUBD8IIoRtETDd4FruWvAIBUt-QjfxtStzgcASeaZQU-KBe27DVGrvJdUEKAg"
+        },
+        "hash": "e0adebcf8207010884b0a42fee9eabd83a84cf4d63f4e64f8e26ecef8126d76d"
+      },
+      {
+        "index": 1,
+        "prev": "e0adebcf8207010884b0a42fee9eabd83a84cf4d63f4e64f8e26ecef8126d76d",
+        "entry": {
+          "kind": "dispute.opened",
+          "id": "dsp_vector000001",
+          "target": "att_vector000001",
+          "agent": "did:agentcred:deadbeefcafe",
+          "opened_by": "did:agentcred:0123456789ab",
+          "reason": "quality",
+          "opened_at": "2026-12-12T00:00:01Z",
+          "arbiter": null,
+          "signatures": [
+            "UnCjbvsCsbhsPpYQuK8qiVcuoqaQzu3KKJ925Hll3xE0EUXS8MuY15Qrp4kzGEL1XWAoGoVhZ0w_jDPzeSabAw"
+          ]
+        },
+        "hash": "00a893253abc5206cba72c832908ca4b00f5e8518c53eff589c275051fdbb91f"
+      },
+      {
+        "index": 2,
+        "prev": "00a893253abc5206cba72c832908ca4b00f5e8518c53eff589c275051fdbb91f",
+        "entry": {
+          "kind": "deal.settled",
+          "deal": "deal_vector000001",
+          "settlement": "att_vector000001",
+          "settled_by": "did:agentcred:deadbeefcafe",
+          "settled_at": "2026-12-12T00:00:02Z",
+          "signature": "njLgy9klB65CXwutynfuWMSkmWAWwYx8Atdy0TpwGvKCUH4lH7r8twVIM319ugqHLgceufBRPDByDy4SDwvRBw"
+        },
+        "hash": "cf49e2ae305a68b702191b0f91b3e678e9c05fe419c6df6d59cddae89a0fb347"
+      }
+    ]
+  }
+}

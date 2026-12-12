@@ -1,7 +1,10 @@
-# AgentCred Protocol — Specification (v0-draft)
+# AgentCred Protocol — Specification (v1.0)
 
-> Status: draft. Everything here is stabilizing, not stable. Breaking changes
-> will happen while the major version is 0.
+> Status: stable wire format. Canonicalization (§7), record hashing (§8),
+> the Ed25519 signature envelope, and DID derivation are **frozen** as of
+> 1.0 and covered by machine-checked test vectors (§12). Everything else
+> evolves additively — new record kinds, endpoints, and scoring-policy
+> changes ship without breaking existing records.
 
 ## 1. Motivation
 
@@ -468,3 +471,33 @@ The registry proves conditions were met; it does not move money, and a
 settled deal says nothing about which rail transferred funds — rail
 binding (x402/AP2) is future work. Deal-opening is not rate-limited (a
 deal needs the counterparty's signature, so spam requires cooperation).
+
+## 12. Test vectors & compatibility policy
+
+### Frozen at 1.0 (byte-level, cross-implementation)
+
+- Canonical JSON encoding (§7) — one form, one set of bytes, every platform.
+- Ed25519 detached signatures over canonical bytes, base64url-encoded
+  without padding.
+- DID derivation: `did:agentcred:` + first 12 hex chars of SHA-256 over
+  the raw 32-byte public key.
+- Record hashing and chain linkage (§8): SHA-256 over the canonical form
+  of `{index, prev, entry}`, genesis `prev` = 64 zeroes.
+
+The canonical artifact is **`vectors.json`** at the repo root. Seeds are
+fixed and Ed25519 is deterministic (RFC 8032), so every recorded signature
+reproduces forever. Any implementation, in any language, checks itself:
+
+    agentcred vectors --check vectors.json
+
+The reference suite runs the same check on every commit
+(`tests/test_vectors.py`): if canonicalization, signing, DID derivation,
+or record hashing drifts by a single byte, CI fails. Changing any frozen
+surface requires a new major protocol version and a fresh vector set.
+
+### Evolves additively (existing records never break)
+
+- New record kinds, API endpoints, and CLI commands.
+- Scoring weights and band thresholds (§4) — policy, recomputed at read
+  time from the unchanged chain.
+- Rate limits and validation bounds.
