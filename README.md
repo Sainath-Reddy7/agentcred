@@ -80,7 +80,8 @@ sequenceDiagram
 ## Repository structure
 
 ```
-├── docs/spec.md                  # Protocol specification (v0.4)
+├── docs/spec.md                  # Protocol specification (v1.0)
+├── vectors.json                  # Cross-implementation test vectors (frozen)
 ├── schema/                       # JSON Schemas for identity & attestations
 ├── tools/simulate.py             # Scoring calibration harness (runs in CI)
 ├── src/agentcred/
@@ -91,9 +92,11 @@ sequenceDiagram
 │   ├── scoring.py                # Calibrated, fault-aware scoring engine
 │   ├── registry.py               # File-backed reference registry + disputes
 │   ├── evidence.py               # Offline evidence-bundle verifier
+│   ├── export.py                 # Full-registry export/import verification
+│   ├── vectors.py                # Deterministic wire-format test vectors
 │   ├── api.py                    # HTTP registry API (FastAPI)
 │   └── cli.py                    # The `agentcred` command
-└── tests/                        # Test suite (99 tests)
+└── tests/                        # Test suite (105 tests)
 ```
 
 ## Quickstart
@@ -272,15 +275,32 @@ registry.json` restores it — but only after the bundle passes end-to-end
 verification (chain, anchor, identity cross-checks, restored-state
 verify). A tampered export never becomes a live registry.
 
+## Cross-implementation test vectors (v1.0)
+
+The wire format is frozen at 1.0 — canonical JSON, Ed25519 signature
+envelope, DID derivation, and record hashing — and pinned by
+[`vectors.json`](vectors.json): deterministic seeds, so every signature
+reproduces forever. Implement AgentCred in any language and check
+yourself against the reference:
+
+```bash
+agentcred vectors                  # print the vector set
+agentcred vectors --check vectors.json   # audit a vector file
+```
+
+CI re-checks the artifact on every commit; a single drifted byte fails
+the build (spec §12).
+
 ## Status & roadmap
 
-v0.4.1 shipped: Ed25519-signed attestations, tamper-evident chained logs,
-the **court system** (structured disputes, fault assignment, evidence
-bundles), an HTTP registry API, self-service revocation — and scoring
-with a **180-day evidence half-life** (dormant agents slide, active ones
-hold) plus a **serial-false-accuser penalty**. 12 trust invariants
-enforced in CI. Next: dispute rate limiting, escrow on settlement rails
-— see [ROADMAP.md](ROADMAP.md) and the [protocol spec](docs/spec.md).
+v1.0 shipped: owner-bound identity with key rotation and chain-recorded
+revocation, Ed25519-signed attestations on a tamper-evident chained log,
+a calibrated **court system** (fault assignment, rate limits, offline
+evidence bundles), **attestation-gated deals**, an HTTP API + remote
+client + CLI, verified full-registry export/import, and a **frozen wire
+format with cross-implementation test vectors**. 105 tests and 12 trust
+invariants enforced in CI. Next: settlement-rail binding (x402/AP2) —
+see [ROADMAP.md](ROADMAP.md) and the [protocol spec](docs/spec.md).
 
 ## Contributing
 
